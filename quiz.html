@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Академик тест - Google Forms хэв маяг</title>
+    <style>
+        :root {
+            --bg: #f7f9fc;
+            --card: #ffffff;
+            --text: #1f2937;
+            --sub: #475569;
+            --primary: #0f72ef;
+            --border: #e2e8f0;
+        }
+        body {
+            margin: 0;
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        .form-shell {
+            max-width: 860px;
+            margin: 1.8rem auto;
+            padding: 0.85rem;
+        }
+        .form-header {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 6px 18px rgba(15,23,42,0.1);
+            margin-bottom: 0.8rem;
+        }
+        .progress-shell {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem 0.95rem;
+            margin-bottom: 0.9rem;
+            box-shadow: inset 0 1px 6px rgba(15,23,42,0.04);
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--sub);
+            margin-bottom: 0.45rem;
+        }
+        .progress-container {
+            height: 9px;
+            width: 100%;
+            background: #ebeef5;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0f72ef, #22c55e);
+            transition: width 0.35s ease;
+        }
+        .form-header h1 {
+            margin: 0;
+            font-size: 1.73rem;
+            color: #0f172a;
+        }
+        .form-header p {
+            margin: 0.5rem 0 0;
+            color: var(--sub);
+        }
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 1rem;
+            padding: 1rem 1.25rem;
+        }
+        .question-card h2 {
+            margin: 0 0 0.6rem;
+            font-size: 1.1rem;
+        }
+        .options {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .option-label {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .option-label:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 1px rgba(15,114,239,0.15);
+        }
+        .option-label input {
+            accent-color: var(--primary);
+        }
+        .submit-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.7rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 13px rgba(15,114,239,0.25);
+        }
+        .btn-primary:hover {
+            background: #0a64d9;
+        }
+        .result-box {
+            margin-top: 1rem;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-left: 4px solid #10b981;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+        .result-chart {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin: 0.75rem 0;
+        }
+        .result-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem;
+            text-align: center;
+        }
+        .analysis-entry {
+            border-bottom: 1px solid var(--border);
+            padding: 0.7rem 0;
+        }
+        .analysis-entry:last-child {
+            border-bottom: none;
+        }
+        .analysis-entry-header {
+            font-weight: 600;
+        }
+        .feedback {
+            margin-top: 0.55rem;
+            padding: 0.6rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .correct-feedback { background: #dcfce7; color: #166534; }
+        .wrong-feedback { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+<div class="form-shell">
+    <section class="form-header">
+        <h1>Ионжуулах камерын академик шалгалт</h1>
+        <p>Google Forms хэв маягтай мэргэжлийн шалгалтын систем. 4 асуулт + дүн шинжилгээ</p>
+    </section>
+
+    <div class="progress-shell">
+        <div class="progress-meta">
+            <span id="progress-text">Асуулт 1 / 4</span>
+            <span id="score-text">Оноо: 0</span>
+        </div>
+        <div class="progress-container"><div id="progress-bar"></div></div>
+    </div>
+
+    <form id="google-style-form" onsubmit="handleSubmit(event)">
+        <div id="questions"></div>
+
+        <div class="submit-row">
+            <button type="submit" class="btn-primary">Тест дуусгах</button>
+        </div>
+    </form>
+
+    <section id="result-section" class="result-box" style="display:none;" aria-live="polite"></section>
+</div>
+
+<script>
+    const sampleQuestions = [
+        {
+            q: 'Ионжуулах камерын вольт-амперын тодорхойломжид хэдэн явц байдаг вэ?',
+            options: ['2', '3', '4', '5'],
+            answer: '3',
+            hint: 'Рекомбинаци, Ханасан, Хүчтэй ионжилт.'
+        },
+        {
+            q: 'Ханасан гүйдлийг тооцоолох томъёо юу вэ?',
+            options: ['I = A·U·√X', 'I = 0.924×10^-13·V·f·X', 'I = 0.924×10^-13·V·f·X·M', 'I = V/R'],
+            answer: 'I = 0.924×10^-13·V·f·X',
+            hint: 'Мөн олон улсын физик томъёо.'
+        },
+        {
+            q: 'X хувьсагч нь юу илэрхийлдэг вэ?',
+            options: ['Хүчдэл', 'Гүйдэл', 'Шарсан тун', 'Эзлэхүүн'],
+            answer: 'Шарсан тун',
+            hint: 'Радиацын тэсвэрийн хэмжүүр.'
+        },
+        {
+            q: 'Рекомбинацийн үед гүйдлийн хамаарлыг ямар томъёогоор (бүрэн) үзүүлдэг вэ?',
+            options: ['I = A·U·√X', 'I = U·X', 'I = 0.924×10^-13·V·f·X', 'I = A·U²'],
+            answer: 'I = A·U·√X',
+            hint: 'Урвуу шугаман болон √X.'
+        }
+    ];
+
+    const answersState = Array(sampleQuestions.length).fill(null);
+
+    function renderForm() {
+        const container = document.getElementById('questions');
+        container.innerHTML = '';
+        sampleQuestions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            let optionsHtml = '';
+            item.options.forEach((opt, i) => {
+                optionsHtml += `
+                    <label class="option-label" for="q${index}-${i}">
+                        <input id="q${index}-${i}" type="radio" name="q${index}" value="${opt}" required>
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            card.innerHTML = `
+                <h2>Асуулт ${index + 1}. ${item.q}</h2>
+                <div class="options">${optionsHtml}</div>
+            `;
+
+            container.appendChild(card);
+        });
+
+        // Live progress update
+        const inputs = container.querySelectorAll('input[type="radio"]');
+        inputs.forEach(input => input.addEventListener('change', updateProgress));
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const total = sampleQuestions.length;
+        const selectedCount = sampleQuestions.reduce((count, item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            return count + (selected ? 1 : 0);
+        }, 0);
+        const progressPercent = Math.round((selectedCount / total) * 100);
+
+        document.getElementById('progress-text').textContent = `Асуулт ${selectedCount} / ${total}`;
+        document.getElementById('score-text').textContent = `Сонгосон: ${selectedCount}`;
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        let total = sampleQuestions.length;
+        let correct = 0;
+        const analysis = [];
+
+        sampleQuestions.forEach((item, index) => {
+            const selected = form[`q${index}`].value;
+            const isCorrect = selected === item.answer;
+            if (isCorrect) correct++;
+
+            analysis.push({
+                question: item.q,
+                selected,
+                correctAnswer: item.answer,
+                isCorrect,
+                hint: item.hint
+            });
+        });
+
+        const wrong = total - correct;
+        const percentage = Math.round((correct / total) * 100);
+        let level = 'Дахин давтах шаардлагатай';
+        if (percentage >= 90) level = 'Маш сайн';
+        else if (percentage >= 75) level = 'Сайн';
+        else if (percentage >= 50) level = 'Дунд';
+
+        showResult({ total, correct, wrong, percentage, level, analysis });
+    }
+
+    function showResult(summary) {
+        const rs = document.getElementById('result-section');
+        rs.style.display = 'block';
+
+        const analysisHtml = summary.analysis.map((item, idx) => {
+            return `
+                <div class="analysis-entry">
+                    <div class="analysis-entry-header">Асуулт ${idx + 1}: ${item.question}</div>
+                    <div class="analysis-line">Таны хариулт: ${item.selected}</div>
+                    <div class="analysis-line">Зөв хариулт: ${item.correctAnswer}</div>
+                    <div class="analysis-line ${item.isCorrect ? 'correct-feedback' : 'wrong-feedback'}">
+                        ${item.isCorrect ? '✔ Зөв' : '✖ Буруу'}
+                    </div>
+                    ${item.isCorrect ? '' : `<div class="feedback">Тайлбар: ${item.hint}</div>`}
+                </div>
+            `;
+        }).join('');
+
+        rs.innerHTML = `
+            <h3>Дүн шинжилгээний самбар</h3>
+            <div class="result-chart">
+                <div class="result-item"><strong>Нийт асуулт</strong><br>${summary.total}</div>
+                <div class="result-item"><strong>Зөв</strong><br>${summary.correct}</div>
+                <div class="result-item"><strong>Буруу</strong><br>${summary.wrong}</div>
+                <div class="result-item"><strong>Хувь</strong><br>${summary.percentage}%</div>
+                <div class="result-item" style="grid-column: span 2; background: #ecfdf5; border-color: #a7f3d0;"><strong>Түвшин</strong><br>${summary.level}</div>
+            </div>
+            <h3>Дэлгэрэнгүй анализ</h3>
+            ${analysisHtml}
+        `;
+
+        const restartButton = document.createElement('button');
+        restartButton.textContent = 'Тест дахин эхлүүлэх';
+        restartButton.className = 'btn-primary';
+        restartButton.style.marginTop = '0.8rem';
+        restartButton.addEventListener('click', () => {
+            document.getElementById('google-style-form').reset();
+            rs.style.display = 'none';
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        rs.appendChild(restartButton);
+        window.scrollTo({ top: rs.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    renderForm();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ионжуулах камерын вольт-амперын тодорхойломжийг судлах веб систем</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="simulation.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="moodle-header">
+        <div class="moodle-brand">Moodle-стайл Лаборатори</div>
+        <div class="moodle-user">Хэрэглэгч: Сурагч</div>
+    </header>
+
+    <div class="moodle-layout">
+        <aside class="moodle-sidebar">
+            <div class="sidebar-title">Сургалтын хичээл</div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="sidebar-link">Алсын хараа</a>
+                <a href="#graph" class="sidebar-link">График</a>
+                <a href="#formulas" class="sidebar-link">Томъёо</a>
+                <a href="#simulation" class="sidebar-link">Симуляц</a>
+                <a href="#experiment" class="sidebar-link">Туршилт</a>
+                <a href="#test" class="sidebar-link">Шалгалт</a>
+            </nav>
+        </aside>
+
+        <main class="moodle-main">
+        <section id="dashboard" class="hero-section">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Шинжлэх ухааны лабораторийн систем</h2>
+                    <p>Ионжуулах камерын вольт-амперын тодорхойломжийг судлах орчин үеийн веб платформ</p>
+                    <div class="summary-cards">
+                        <div class="card">
+                            <h3>Онолын бүлэг</h3>
+                            <p>Ионжуулах камерын үндсэн зарчим ба онолын үндэс</p>
+                        </div>
+                        <div class="card">
+                            <h3>Дадлагын бүлэг</h3>
+                            <p>Лабораторийн ажил ба бодит туршилтын симуляц</p>
+                        </div>
+                        <div class="card">
+                            <h3>Тестийн бүлэг</h3>
+                            <p>Мэдлэгээ шалгах шинжлэх ухааны асуултууд</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="graph" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Вольт-амперын график</h2>
+                    <p>Ионжуулах гүйдлийн хүчдэлээс хамаарлыг интерактив графикаар харуулах</p>
+                </div>
+                <div class="graph-container">
+                    <div class="graph-controls">
+                        <div class="control-group">
+                            <label for="x-input">X (шарсан тун, мкР/цаг)</label>
+                            <input type="number" id="x-input" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label for="v-input">V (эзлэхүүн, см³)</label>
+                            <input type="number" id="v-input" value="10">
+                        </div>
+                        <div class="control-group">
+                            <label for="f-input">f (давтамж, Гц)</label>
+                            <input type="number" id="f-input" value="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="m-input">M (өсгөгч коэффициент)</label>
+                            <input type="number" id="m-input" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label for="u-han">Uханасан (В)</label>
+                            <input type="number" id="u-han" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label for="u-ion">Uхүчтэй ионжилт (В)</label>
+                            <input type="number" id="u-ion" value="500">
+                        </div>
+                        <button onclick="updateGraph()" class="btn-primary">График шинэчлэх</button>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="va-graph"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="formulas" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Физик томъёонууд</h2>
+                    <p>Ионжуулах камерын ажиллагааг тодорхойлох үндсэн томъёонууд</p>
+                </div>
+                <div class="formulas-grid">
+                    <div class="formula-card">
+                        <h3>Рекомбинацийн муж</h3>
+                        <div class="formula">I = A · U · √X</div>
+                        <p>Энд A нь коэффициент, U хүчдэл, X шарсан тун.</p>
+                    </div>
+                    <div class="formula-card">
+                        <h3>Ханасан муж</h3>
+                        <div class="formula">I = 0.924 × 10⁻¹³ · V · f · X</div>
+                        <p>Энд V эзлэхүүн, f давтамж, X шарсан тун.</p>
+                    </div>
+                    <div class="formula-card">
+                        <h3>Хүчтэй ионжилтын муж</h3>
+                        <div class="formula">I = 0.924 × 10⁻¹³ · V · f · X · M</div>
+                        <p>Энд M өсгөгч коэффициент, V эзлэхүүн, f давтамж, X шарсан тун.</p>
+                    </div>
+                </div>
+                <div class="variables-explanation">
+                    <h3>Тэмдэглэгээ</h3>
+                    <div class="variables-grid">
+                        <div class="variable-item">
+                            <strong>M</strong> - өсгөгч коэффициент (multiplication factor)
+                        </div>
+                        <div class="variable-item">
+                            <strong>V</strong> - эзлэхүүн (volume)
+                        </div>
+                        <div class="variable-item">
+                            <strong>f</strong> - давтамж (frequency)
+                        </div>
+                        <div class="variable-item">
+                            <strong>X</strong> - шарсан тун (exposure dose)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="simulation" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Лабораторийн симуляц</h2>
+                    <p>Ионжуулах гүйдлийг бодит томъёогоор тооцоолох</p>
+                </div>
+
+                <div class="simulation-layout">
+                    <div class="sim-left">
+                        <div class="input-group">
+                            <label for="sim-x">X (шаарсан тун, μР/цаг)</label>
+                            <input type="number" id="sim-x" value="100" min="0" max="1000">
+                        </div>
+                        <div class="input-group">
+                            <label for="sim-u">U (хүчдэл, V)</label>
+                            <input type="number" id="sim-u" value="200" min="0" max="1000">
+                        </div>
+                        <div class="button-row">
+                            <button id="calculate-btn" class="btn-primary">Тооцоолох</button>
+                            <button id="start-btn" class="btn-secondary">Эхлүүлэх</button>
+                            <button id="stop-btn" class="btn-secondary" disabled>Зогсоох</button>
+                            <button id="reset-btn" class="btn-secondary">Дахин тохируулах</button>
+                        </div>
+
+                        <div class="status-box">
+                            <p>Simulation status: <strong id="simulation-status">Inactive</strong></p>
+                        </div>
+
+                        <div class="result-card">
+                            <h3>Үр дүн</h3>
+                            <p>I (ионжуулах гүйдэл): <span id="result-i">0 A</span></p>
+                            <p>X: <span id="result-x-val">100</span> μР/цаг</p>
+                            <p>U: <span id="result-u-val">200</span> V</p>
+                            <p>Тайлбар: <span id="result-regime">Рекомбинацийн муж</span></p>
+                        </div>
+                    </div>
+
+                    <div class="sim-right">
+                        <div class="chamber-wrapper">
+                            <h3>Ionization chamber</h3>
+                            <svg id="ion-chamber-svg" width="280" height="340" viewBox="0 0 280 340" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="12" y="20" width="256" height="300" rx="18" fill="#eaf2ff" stroke="#94a3b8" stroke-width="4"/>
+                                <rect x="26" y="34" width="228" height="12" fill="#dc2626" />
+                                <rect x="26" y="294" width="228" height="12" fill="#1e40af" />
+                                <line x1="30" y1="315" x2="250" y2="315" stroke="#334155" stroke-width="4"/>
+                                <line x1="35" y1="325" x2="235" y2="325" stroke="#334155" stroke-width="4"/>
+                                <g id="meter" transform="translate(140, 340)">
+                                    <path d="M-40,-2 A42,42 0 0,1 40,-2" fill="none" stroke="#0f172a" stroke-width="8"/>
+                                    <line id="meter-needle" x1="0" y1="0" x2="0" y2="-36" stroke="#ef4444" stroke-width="3" transform="rotate(-45)"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="test" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Академик шалгалт</h2>
+                    <p>Мэргэжлийн шалгалтын систем: асуулт хуваалт, дүн шинжилгээ, алдаа дахин шалгах</p>
+                </div>
+                <div id="exam-content" class="exam-container">
+                    <div id="question-card" class="question-card"></div>
+                    <div class="exam-controls">
+                        <button id="prev-btn" class="btn-secondary" onclick="prevQuestion()">Өмнөх</button>
+                        <button id="next-btn" class="btn-secondary" onclick="nextQuestion()">Дараагийн</button>
+                        <button id="finish-btn" class="btn-primary" onclick="finishExam()">Тест дуусгах</button>
+                    </div>
+                </div>
+                <div id="result-dashboard" class="result-dashboard" hidden></div>
+                <div id="analysis-panel" class="analysis-panel" hidden></div>
+                <div class="exam-actions" id="exam-actions" hidden>
+                    <button class="btn-secondary" onclick="restartExam()">Дахин тест өгөх</button>
+                    <button class="btn-secondary" onclick="reviewWrongAnswers()">Зөвхөн алдаатай асуултууд</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <button id="back-to-top" class="back-to-top">↑</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script src="simulation.js"></script>
+</body>
+</html>
